@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PizzaFire – Login & Signup</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --red: #E63946;
+      --dark-red: #C1121F;
+      --orange: #FF6B35;
+      --dark: #0d0d14;
+      --dark2: #13131f;
+      --card: #1a1a2e;
+      --white: #fff;
+      --muted: #888;
+      --font-d: 'Bebas Neue', sans-serif;
+      --font-b: 'Nunito', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-b);
+      background: var(--dark);
+      color: var(--white);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* ── LEFT PANEL: 3D Pizza Globe ── */
+    .left-panel {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at center, #1a0a0a 0%, var(--dark) 70%);
+      overflow: hidden;
+    }
+
+    #pizzaCanvas {
+      width: 100% !important;
+      height: 100% !important;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .left-overlay {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .brand-name {
+      font-family: var(--font-d);
+      font-size: 5rem;
+      letter-spacing: 4px;
+      color: var(--red);
+      text-shadow: 0 0 40px rgba(230, 57, 70, 0.6), 0 0 80px rgba(230, 57, 70, 0.3);
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from {
+        text-shadow: 0 0 20px rgba(230, 57, 70, 0.4);
+      }
+
+      to {
+        text-shadow: 0 0 60px rgba(230, 57, 70, 0.9), 0 0 100px rgba(255, 107, 53, 0.4);
+      }
+    }
+
+    .brand-tagline {
+      font-size: 1rem;
+      color: var(--muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    .pizza-label {
+      margin-top: 220px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 2px;
+    }
+
+    /* ── RIGHT PANEL: Auth Form ── */
+    .right-panel {
+      width: 480px;
+      min-width: 480px;
+      background: var(--dark2);
+      border-left: 1px solid rgba(230, 57, 70, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 48px;
+      overflow-y: auto;
+    }
+
+    /* Tab Switcher */
+    .auth-tabs {
+      display: flex;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 50px;
+      padding: 4px;
+      margin-bottom: 36px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-b);
+      font-weight: 800;
+      font-size: 0.95rem;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .auth-tab.active {
+      background: var(--red);
+      color: white;
+      box-shadow: 0 4px 16px rgba(230, 57, 70, 0.4);
+    }
+
+    /* Forms */
+    .auth-form {
+      width: 100%;
+      display: none;
+      animation: fadeUp 0.4s ease;
+    }
+
+    .auth-form.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .form-title {
+      font-family: var(--font-d);
+      font-size: 2.4rem;
+      margin-bottom: 6px;
+      letter-spacing: 2px;
+    }
+
+    .form-subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: white;
+      font-family: var(--font-b);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--red);
+      background: rgba(230, 57, 70, 0.08);
+      box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.15);
+    }
+
+    .input-wrap input::placeholder {
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.9rem;
+      background: none;
+      border: none;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--red), var(--dark-red));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: var(--font-b);
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 8px;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px rgba(230, 57, 70, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(230, 57, 70, 0.5);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-bottom: 20px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-google {
+      width: 100%;
+      padding: 13px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: white;
+      font-family: var(--font-b);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-google:hover {
+      border-color: #4285f4;
+      background: rgba(66, 133, 244, 0.1);
+    }
+
+    .google-icon {
+      width: 20px;
+      height: 20px;
+    }
+
+    .error-msg {
+      color: var(--red);
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: rgba(230, 57, 70, 0.12);
+      border-radius: 8px;
+      border-left: 3px solid var(--red);
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    .success-msg {
+      color: #2ecc71;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      background: rgba(46, 204, 113, 0.1);
+      border-radius: 8px;
+      border-left: 3px solid #2ecc71;
+      display: none;
+    }
+
+    .success-msg.show {
+      display: block;
+    }
+
+    .forgot-link {
+      text-align: right;
+      margin-top: -10px;
+      margin-bottom: 16px;
+    }
+
+    .forgot-link a {
+      color: var(--orange);
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .forgot-link a:hover {
+      text-decoration: underline;
+    }
+
+    /* Logged-in State */
+    .logged-in-card {
+      display: none;
+      text-align: center;
+      width: 100%;
+    }
+
+    .logged-in-card.show {
+      display: block;
+    }
+
+    .user-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--red), var(--orange));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      margin: 0 auto 16px;
+      border: 3px solid rgba(230, 57, 70, 0.4);
+    }
+
+    .user-avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .welcome-text {
+      font-family: var(--font-d);
+      font-size: 1.8rem;
+      color: var(--red);
+    }
+
+    .user-email {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 4px 0 24px;
+    }
+
+    .btn-goto {
+      display: inline-block;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--red), var(--dark-red));
+      color: white;
+      padding: 14px 32px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1rem;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(230, 57, 70, 0.35);
+      transition: all 0.3s;
+    }
+
+    .btn-goto:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-logout {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: var(--muted);
+      font-family: var(--font-b);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 900px) {
+      .left-panel {
+        display: none;
+      }
+
+      .right-panel {
+        width: 100%;
+        min-width: unset;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LEFT: 3D Canvas -->
+  <div class="left-panel">
+    <canvas id="pizzaCanvas"></canvas>
+    <div class="left-overlay">
+      <div class="brand-name">🔥 PizzaFire</div>
+      <div class="brand-tagline">Hot • Fresh • Delivered</div>
+      <div class="pizza-label">↑ Spinning 3D Pizza Globe</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Auth -->
+  <div class="right-panel">
+
+    <!-- LOGGED IN STATE -->
+    <div class="logged-in-card" id="loggedInCard">
+      <div class="user-avatar" id="userAvatar">👤</div>
+      <div class="welcome-text" id="welcomeText">Welcome Back!</div>
+      <div class="user-email" id="userEmail"></div>
+      <a href="index.html" class="btn-goto">🍕 Order Pizza Now</a>
+      <button class="btn-logout" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <!-- AUTH FORMS -->
+    <div id="authForms" style="width:100%">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+        <button class="auth-tab" onclick="switchTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="auth-form active" id="loginForm">
+        <div class="form-title">Welcome Back 🔥</div>
+        <div class="form-subtitle">Login to your PizzaFire account</div>
+        <div class="error-msg" id="loginError"></div>
+        <div class="success-msg" id="loginSuccess"></div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="loginEmail" placeholder="you@example.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="loginPass" placeholder="••••••••" />
+            <button class="toggle-pass" type="button" onclick="togglePw('loginPass',this)"><i
+                class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="forgot-link"><a href="#" onclick="forgotPassword()">Forgot Password?</a></div>
+        <button class="btn-submit" onclick="handleLogin()" id="loginBtn">
+          <span>Login</span>
+          <div class="spinner" id="loginSpinner"></div>
+        </button>
+        <div class="divider">or continue with</div>
+        <button class="btn-google" onclick="handleGoogle()">
+          <svg class="google-icon" viewBox="0 0 48 48">
+            <path fill="#EA4335"
+              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+            <path fill="#4285F4"
+              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+            <path fill="#FBBC05"
+              d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+            <path fill="#34A853"
+              d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.34-8.16 2.34-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+          </svg>
+          Continue with Google
+        </button>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div class="auth-form" id="signupForm">
+        <div class="form-title">Create Account 🍕</div>
+        <div class="form-subtitle">Join PizzaFire and order your first pizza!</div>
+        <div class="error-msg" id="signupError"></div>
+        <div class="success-msg" id="signupSuccess"></div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <div class="input-wrap">
+            <i class="fas fa-user"></i>
+            <input type="text" id="signupName" placeholder="Ahmed Khan" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <div class="input-wrap">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="signupEmail" placeholder="you@example.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <div class="input-wrap">
+            <i class="fas fa-phone"></i>
+            <input type="tel" id="signupPhone" placeholder="+92-300-0000000" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="signupPass" placeholder="Min 6 characters" />
+            <button class="toggle-pass" type="button" onclick="togglePw('signupPass',this)"><i
+                class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <button class="btn-submit" onclick="handleSignup()" id="signupBtn">
+          <span>Create Account</span>
+          <div class="spinner" id="signupSpinner"></div>
+        </button>
+        <div class="divider">or continue with</div>
+        <button class="btn-google" onclick="handleGoogle()">
+          <svg class="google-icon" viewBox="0 0 48 48">
+            <path fill="#EA4335"
+              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+            <path fill="#4285F4"
+              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+            <path fill="#FBBC05"
+              d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+            <path fill="#34A853"
+              d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.34-8.16 2.34-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+          </svg>
+          Sign up with Google
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+      sendPasswordResetEmail, updateProfile
+    }
+      from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    // ============================================================
+    // 🔥 REPLACE WITH YOUR FIREBASE CONFIG
+    // Firebase Console → Project Settings → Your Apps → Web App
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    const API = "http://localhost:5000/api";
+
+    // ── Register user in MongoDB after Firebase auth ──
+    async function syncUser(user, name = "", phone = "", providerType = "email") {
+      try {
+        const token = await user.getIdToken();
+        await fetch(`${API}/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+          body: JSON.stringify({ name: name || user.displayName || "", phone, provider: providerType })
+        });
+      } catch (e) { console.log("Sync error:", e); }
+    }
+
+    // ── Auth State Listener ──
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("authForms").style.display = "none";
+        const card = document.getElementById("loggedInCard");
+        card.classList.add("show");
+        document.getElementById("welcomeText").textContent = `Hey, ${user.displayName || user.email.split("@")[0]}! 🔥`;
+        document.getElementById("userEmail").textContent = user.email;
+        if (user.photoURL) {
+          document.getElementById("userAvatar").innerHTML = `<img src="${user.photoURL}" alt="avatar"/>`;
+        }
+        localStorage.setItem("pfUser", JSON.stringify({ uid: user.uid, name: user.displayName, email: user.email, photo: user.photoURL }));
+      } else {
+        document.getElementById("authForms").style.display = "block";
+        document.getElementById("loggedInCard").classList.remove("show");
+        localStorage.removeItem("pfUser");
+      }
+    });
+
+    // ── Helpers ──
+    function setLoading(btnId, spinnerId, loading) {
+      const btn = document.getElementById(btnId);
+      const sp = document.getElementById(spinnerId);
+      btn.disabled = loading;
+      sp.style.display = loading ? "block" : "none";
+    }
+    function showErr(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.classList.add("show"); }
+    function hideErr(id) { document.getElementById(id).classList.remove("show"); }
+    function showOk(id, msg) { const el = document.getElementById(id); el.textContent = msg; el.classList.add("show"); }
+
+    // ── Login ──
+    window.handleLogin = async () => {
+      hideErr("loginError"); hideErr("loginSuccess");
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      if (!email || !pass) return showErr("loginError", "⚠️ Please enter email and password");
+      setLoading("loginBtn", "loginSpinner", true);
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showOk("loginSuccess", "✅ Login successful! Redirecting...");
+        setTimeout(() => window.location.href = "index.html", 1500);
+      } catch (e) {
+        showErr("loginError", "❌ " + (e.code === "auth/invalid-credential" ? "Wrong email or password" : e.message));
+      }
+      setLoading("loginBtn", "loginSpinner", false);
+    };
+
+    // ── Signup ──
+    window.handleSignup = async () => {
+      hideErr("signupError"); hideErr("signupSuccess");
+      const name = document.getElementById("signupName").value.trim();
+      const email = document.getElementById("signupEmail").value.trim();
+      const phone = document.getElementById("signupPhone").value.trim();
+      const pass = document.getElementById("signupPass").value;
+      if (!name || !email || !pass) return showErr("signupError", "⚠️ Name, email & password required");
+      if (pass.length < 6) return showErr("signupError", "⚠️ Password must be 6+ characters");
+      setLoading("signupBtn", "signupSpinner", true);
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: name });
+        await syncUser(cred.user, name, phone, "email");
+        showOk("signupSuccess", "🎉 Account created! Welcome to PizzaFire!");
+        setTimeout(() => window.location.href = "index.html", 1800);
+      } catch (e) {
+        showErr("signupError", "❌ " + (e.code === "auth/email-already-in-use" ? "Email already registered" : e.message));
+      }
+      setLoading("signupBtn", "signupSpinner", false);
+    };
+
+    // ── Google Auth ──
+    window.handleGoogle = async () => {
+      try {
+        const result = await signInWithPopup(auth, provider);
+        await syncUser(result.user, result.user.displayName, "", "google");
+        window.location.href = "index.html";
+      } catch (e) {
+        showErr("loginError", "❌ Google sign-in failed");
+        showErr("signupError", "❌ Google sign-in failed");
+      }
+    };
+
+    // ── Logout ──
+    window.handleLogout = async () => {
+      await signOut(auth);
+    };
+
+    // ── Forgot Password ──
+    window.forgotPassword = async () => {
+      const email = document.getElementById("loginEmail").value.trim();
+      if (!email) return showErr("loginError", "⚠️ Enter your email first");
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showOk("loginSuccess", `✅ Reset email sent to ${email}`);
+      } catch (e) { showErr("loginError", "❌ " + e.message); }
+    };
+  </script>
+
+  <!-- UI Helpers -->
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll(".auth-tab").forEach((t, i) => t.classList.toggle("active", (tab === "login" ? i === 0 : i === 1)));
+      document.getElementById("loginForm").classList.toggle("active", tab === "login");
+      document.getElementById("signupForm").classList.toggle("active", tab === "signup");
+    }
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      const isPass = inp.type === "password";
+      inp.type = isPass ? "text" : "password";
+      btn.innerHTML = `<i class="fas fa-eye${isPass ? "-slash" : ""}"></i>`;
+    }
+    // Enter key support
+    document.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        if (document.getElementById("loginForm").classList.contains("active")) window.handleLogin?.();
+        else window.handleSignup?.();
+      }
+    });
+  </script>
+
+  <!-- THREE.JS 3D Spinning Pizza Globe -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    const canvas = document.getElementById("pizzaCanvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setClearColor(0x000000, 0);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+    camera.position.set(0, 0, 5);
+
+    // Resize handler
+    function resize() {
+      const panel = canvas.parentElement;
+      const W = panel.clientWidth, H = panel.clientHeight;
+      renderer.setSize(W, H);
+      camera.aspect = W / H;
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    // ── PIZZA GLOBE GEOMETRY ──
+    // Main disc (pizza base)
+    const baseGeo = new THREE.CylinderGeometry(1.8, 1.8, 0.12, 64);
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0xd4a855, roughness: 0.8 });
+    const base = new THREE.Mesh(baseGeo, baseMat);
+    scene.add(base);
+
+    // Crust ring
+    const crustGeo = new THREE.TorusGeometry(1.8, 0.2, 16, 64);
+    const crustMat = new THREE.MeshStandardMaterial({ color: 0xc8873a, roughness: 0.9 });
+    const crust = new THREE.Mesh(crustGeo, crustMat);
+    crust.rotation.x = Math.PI / 2;
+    crust.position.y = 0.06;
+    scene.add(crust);
+
+    // Sauce layer
+    const sauceGeo = new THREE.CylinderGeometry(1.6, 1.6, 0.04, 64);
+    const sauceMat = new THREE.MeshStandardMaterial({ color: 0xcc2200, roughness: 0.7 });
+    const sauce = new THREE.Mesh(sauceGeo, sauceMat);
+    sauce.position.y = 0.1;
+    scene.add(sauce);
+
+    // Cheese layer
+    const cheeseGeo = new THREE.CylinderGeometry(1.55, 1.55, 0.04, 64);
+    const cheeseMat = new THREE.MeshStandardMaterial({ color: 0xf5d060, roughness: 0.6, metalness: 0.1 });
+    const cheese = new THREE.Mesh(cheeseGeo, cheeseMat);
+    cheese.position.y = 0.14;
+    scene.add(cheese);
+
+    // Toppings (pepperoni circles)
+    const pepGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.05, 32);
+    const pepMat = new THREE.MeshStandardMaterial({ color: 0xa83210, roughness: 0.7 });
+    const pepPositions = [
+      [0.5, 0.5], [-0.5, 0.7], [0.9, -0.1], [-0.9, 0.2],
+      [0.1, -0.8], [-0.3, -0.5], [0.7, -0.7], [-0.7, -0.6], [0.3, 0.2]
+    ];
+    pepPositions.forEach(([x, z]) => {
+      const pep = new THREE.Mesh(pepGeo, pepMat);
+      pep.position.set(x, 0.18, z);
+      scene.add(pep);
+    });
+
+    // Olive slices
+    const oliveGeo = new THREE.TorusGeometry(0.12, 0.06, 8, 16);
+    const oliveMat = new THREE.MeshStandardMaterial({ color: 0x222222 });
+    [[-0.2, 0.9], [0.8, 0.4], [-0.8, -0.3], [0.2, -0.3]].forEach(([x, z]) => {
+      const ol = new THREE.Mesh(oliveGeo, oliveMat);
+      ol.position.set(x, 0.19, z);
+      ol.rotation.x = Math.PI / 2;
+      scene.add(ol);
+    });
+
+    // Wrap everything in a group
+    const pizzaGroup = new THREE.Group();
+    scene.children.forEach(c => { scene.remove(c); pizzaGroup.add(c); });
+    scene.add(pizzaGroup);
+    pizzaGroup.rotation.x = 0.45;
+
+    // ── ORBIT PARTICLES (floating ingredients) ──
+    const particleGeo = new THREE.BufferGeometry();
+    const count = 120;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r = 2.5 + Math.random() * 1.5;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = (Math.random() - 0.5) * Math.PI;
+      positions[i * 3] = r * Math.cos(theta) * Math.cos(phi);
+      positions[i * 3 + 1] = r * Math.sin(phi);
+      positions[i * 3 + 2] = r * Math.sin(theta) * Math.cos(phi);
+    }
+    particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const particleMat = new THREE.PointsMaterial({ color: 0xff4422, size: 0.06, transparent: true, opacity: 0.7 });
+    const particles = new THREE.Points(particleGeo, particleMat);
+    scene.add(particles);
+
+    // ── LIGHTS ──
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    const dirLight = new THREE.DirectionalLight(0xff6633, 1.5);
+    dirLight.position.set(3, 5, 3);
+    scene.add(dirLight);
+    const redLight = new THREE.PointLight(0xe63946, 2, 10);
+    redLight.position.set(-3, 2, 2);
+    scene.add(redLight);
+    const fillLight = new THREE.PointLight(0xffd700, 1, 8);
+    fillLight.position.set(2, -2, -2);
+    scene.add(fillLight);
+
+    // Mouse interaction
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener("mousemove", e => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    // ── ANIMATE ──
+    let t = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      t += 0.008;
+      pizzaGroup.rotation.y += 0.008;
+      pizzaGroup.rotation.x = 0.45 + mouseY * 0.15;
+      pizzaGroup.rotation.z = mouseX * 0.1;
+      // Gentle float
+      pizzaGroup.position.y = Math.sin(t) * 0.1;
+      particles.rotation.y += 0.003;
+      particles.rotation.x += 0.001;
+      // Pulse red light
+      redLight.intensity = 1.5 + Math.sin(t * 2) * 0.5;
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+
+</html>

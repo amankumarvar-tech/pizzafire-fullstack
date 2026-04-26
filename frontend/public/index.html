@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PizzaFire 🔥 – Hot & Fresh Delivery</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="fire">🔥</span> PizzaFire
+    </div>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-cart" onclick="toggleCart()">
+      <i class="fas fa-shopping-cart"></i>
+      <span class="cart-count" id="cartCount">0</span>
+    </div>
+    <div class="hamburger" onclick="toggleMenu()">☰</div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <p class="hero-tag">🍕 Fresh • Fast • Fiery</p>
+      <h1>Pizza Delivered<br><span>Hot & Fresh</span><br>To Your Door</h1>
+      <p class="hero-sub">Order now and get delivery in <strong>30 minutes</strong> or it's FREE!</p>
+      <div class="hero-btns">
+        <a href="#menu" class="btn-primary">Order Now</a>
+        <a href="#how" class="btn-outline">How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>500+</strong><span>Happy Customers</span></div>
+        <div><strong>30 Min</strong><span>Avg Delivery</span></div>
+        <div><strong>4.9★</strong><span>Rating</span></div>
+      </div>
+    </div>
+    <div class="hero-image">
+      <div class="pizza-circle">🍕</div>
+      <div class="floating-badge badge1">Fresh!</div>
+      <div class="floating-badge badge2">🔥 Hot</div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section class="menu-section" id="menu">
+    <div class="section-header">
+      <p class="tag">Our Menu</p>
+      <h2>Choose Your <span>Favourite</span> Pizza</h2>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterMenu('all', this)">All</button>
+      <button class="filter-btn" onclick="filterMenu('veg', this)">🥦 Veg</button>
+      <button class="filter-btn" onclick="filterMenu('non-veg', this)">🍗 Non-Veg</button>
+      <button class="filter-btn" onclick="filterMenu('special', this)">⭐ Special</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+      <!-- Cards injected by JS -->
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section" id="how">
+    <div class="section-header">
+      <p class="tag">Easy as 1-2-3</p>
+      <h2>How <span>Delivery</span> Works</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step">
+        <div class="step-icon">🛒</div>
+        <h3>Choose Pizza</h3>
+        <p>Browse our menu and pick your favourite pizza & size.</p>
+      </div>
+      <div class="step arrow">→</div>
+      <div class="step">
+        <div class="step-icon">📍</div>
+        <h3>Enter Address</h3>
+        <p>Give your delivery location and contact number.</p>
+      </div>
+      <div class="step arrow">→</div>
+      <div class="step">
+        <div class="step-icon">🚀</div>
+        <h3>Fast Delivery</h3>
+        <p>We deliver hot & fresh pizza to your door in 30 mins!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CART SIDEBAR -->
+  <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+  <div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <h3>🛒 Your Cart</h3>
+      <button onclick="toggleCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty">Your cart is empty 🍕<br><small>Add some pizzas!</small></div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none">
+      <div class="cart-total">Total: <strong id="cartTotal">₹0</strong></div>
+      <a href="checkout.html" class="btn-primary full-width" id="checkoutBtn">Proceed to Checkout →</a>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="contact">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <h2>🔥 PizzaFire</h2>
+        <p>Hot, fresh and always on time. Your favourite pizza place.</p>
+        <div class="contact-details">
+          <p><i class="fas fa-phone"></i> +919060655645</p>
+          <p><i class="fas fa-envelope"></i> amankumarvar@gmail.com</p>
+          <p><i class="fas fa-map-marker-alt"></i> Main Boulevard, Lahore</p>
+          <p><i class="fas fa-clock"></i> Open: 11 AM – 11 PM Daily</p>
+        </div>
+      </div>
+      <div class="contact-form">
+        <h3>Send a Message</h3>
+        <input type="text" placeholder="Your Name" id="msgName" />
+        <input type="text" placeholder="Your Phone" id="msgPhone" />
+        <textarea placeholder="Your Message..." id="msgText"></textarea>
+        <button class="btn-primary" onclick="sendMessage()">Send Message</button>
+        <p class="form-success" id="formSuccess"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 PizzaFire. Made with ❤️ & 🔥 | All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

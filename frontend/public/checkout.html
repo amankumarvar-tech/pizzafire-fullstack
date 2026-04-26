@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Checkout – PizzaFire 🔥</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .checkout-page { min-height: 100vh; padding: 100px 5% 60px; background: var(--dark); }
+    .checkout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 1000px; margin: 0 auto; }
+    .checkout-box { background: var(--dark2); border-radius: var(--radius); padding: 32px; border: 1px solid rgba(255,255,255,0.08); }
+    .checkout-box h2 { font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 24px; color: var(--red); }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); font-weight: 700; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 1px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 14px 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px; color: white;
+      font-family: var(--font-body); font-size: 0.95rem;
+      outline: none; transition: var(--transition);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--red); background: rgba(230,57,70,0.08);
+    }
+    .form-group select option { background: var(--dark2); }
+    .form-group textarea { height: 80px; resize: none; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .order-summary-items { margin-bottom: 20px; max-height: 320px; overflow-y: auto; }
+    .summary-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .summary-item:last-child { border-bottom: none; }
+    .summary-item-emoji { font-size: 2rem; }
+    .summary-item-info { flex: 1; }
+    .summary-item-info h4 { font-size: 0.95rem; }
+    .summary-item-info p { font-size: 0.8rem; color: var(--text-muted); }
+    .summary-item-price { font-family: var(--font-display); font-size: 1.2rem; color: var(--red); }
+    .summary-totals { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 16px; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; }
+    .summary-row.total { font-size: 1.1rem; font-weight: 800; }
+    .summary-row.total span:last-child { font-family: var(--font-display); font-size: 1.5rem; color: var(--red); }
+    .payment-methods { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    .pay-opt { flex: 1; min-width: 100px; padding: 14px; border-radius: 10px; border: 2px solid rgba(255,255,255,0.12); cursor: pointer; text-align: center; transition: var(--transition); }
+    .pay-opt:hover, .pay-opt.selected { border-color: var(--red); background: rgba(230,57,70,0.1); }
+    .pay-opt i { font-size: 1.5rem; margin-bottom: 6px; display: block; }
+    .pay-opt span { font-size: 0.8rem; font-weight: 700; }
+    .place-order-btn { width: 100%; padding: 18px; font-size: 1.1rem; border-radius: 12px; margin-top: 8px; }
+    .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); text-decoration: none; margin-bottom: 32px; font-weight: 600; transition: var(--transition); }
+    .back-link:hover { color: var(--red); }
+    .success-screen {
+      display: none; text-align: center; padding: 60px 20px;
+      background: var(--dark2); border-radius: var(--radius);
+      border: 1px solid rgba(46,204,113,0.3); max-width: 500px; margin: 0 auto;
+    }
+    .success-screen.show { display: block; }
+    .success-icon { font-size: 5rem; margin-bottom: 20px; animation: bounce 1s ease; }
+    @keyframes bounce { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+    .success-screen h2 { font-family: var(--font-display); font-size: 2.5rem; color: #2ecc71; margin-bottom: 12px; }
+    .success-screen p { color: var(--text-muted); margin-bottom: 24px; line-height: 1.7; }
+    .order-id { background: rgba(46,204,113,0.1); border: 1px solid rgba(46,204,113,0.3); border-radius: 10px; padding: 16px; margin-bottom: 24px; }
+    .order-id strong { color: #2ecc71; font-size: 1.1rem; }
+    .tracking-steps { display: flex; justify-content: space-between; margin: 24px 0; }
+    .track-step { text-align: center; flex: 1; }
+    .track-step .dot { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; font-size: 1.2rem; }
+    .track-step.active .dot { background: var(--red); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(230,57,70,0.4)} 50%{box-shadow:0 0 0 12px rgba(230,57,70,0)} }
+    .track-step p { font-size: 0.75rem; color: var(--text-muted); }
+    @media(max-width:800px){.checkout-grid{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-brand"><span class="fire">🔥</span> PizzaFire</div>
+    <a href="index.html" class="btn-outline" style="font-size:0.85rem;padding:8px 20px;">← Back to Menu</a>
+  </nav>
+
+  <div class="checkout-page">
+    <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Menu</a>
+
+    <!-- SUCCESS SCREEN (hidden by default) -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">🎉</div>
+      <h2>Order Placed!</h2>
+      <p>Your hot pizza is being prepared and will arrive at your door soon! 🍕🔥</p>
+      <div class="order-id">
+        <strong>Order ID: <span id="orderId"></span></strong>
+      </div>
+      <div class="tracking-steps">
+        <div class="track-step active"><div class="dot">✅</div><p>Confirmed</p></div>
+        <div class="track-step active"><div class="dot">👨‍🍳</div><p>Preparing</p></div>
+        <div class="track-step"><div class="dot">🛵</div><p>On the way</p></div>
+        <div class="track-step"><div class="dot">🏠</div><p>Delivered</p></div>
+      </div>
+      <p style="font-size:0.85rem;">Estimated delivery: <strong style="color:var(--red)">25–30 minutes</strong></p>
+      <a href="index.html" class="btn-primary" style="margin-top:24px;display:inline-block">Order More Pizza 🍕</a>
+    </div>
+
+    <!-- CHECKOUT FORM -->
+    <div class="checkout-grid" id="checkoutGrid">
+
+      <!-- DELIVERY DETAILS -->
+      <div class="checkout-box">
+        <h2><i class="fas fa-map-marker-alt" style="font-size:1.4rem;margin-right:10px"></i>Delivery Details</h2>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input type="text" id="firstName" placeholder="Ahmed"/>
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" id="lastName" placeholder="Khan"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="phone" placeholder="+92-300-0000000"/>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="you@example.com"/>
+        </div>
+
+        <div class="form-group">
+          <label>Delivery Address</label>
+          <input type="text" id="address" placeholder="Street address, building, flat no."/>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>City</label>
+            <select id="city">
+              <option value="">Select City</option>
+              <option>Lahore</option>
+              <option>Karachi</option>
+              <option>Islamabad</option>
+              <option>Rawalpindi</option>
+              <option>Faisalabad</option>
+              <option>Multan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Area/Sector</label>
+            <input type="text" id="area" placeholder="DHA, Gulberg, etc."/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Delivery Instructions (Optional)</label>
+          <textarea id="instructions" placeholder="Gate code, landmark, special requests..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Delivery Time</label>
+          <select id="deliveryTime">
+            <option value="asap">ASAP (25–30 min)</option>
+            <option value="30">In 30 minutes</option>
+            <option value="45">In 45 minutes</option>
+            <option value="60">In 1 hour</option>
+            <option value="scheduled">Schedule for later</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ORDER SUMMARY & PAYMENT -->
+      <div>
+        <div class="checkout-box" style="margin-bottom:24px">
+          <h2><i class="fas fa-receipt" style="font-size:1.4rem;margin-right:10px"></i>Order Summary</h2>
+          <div class="order-summary-items" id="summaryItems">
+            <p style="color:var(--text-muted)">Loading cart...</p>
+          </div>
+          <div class="summary-totals">
+            <div class="summary-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+            <div class="summary-row"><span>Delivery Fee</span><span style="color:#2ecc71">FREE 🎉</span></div>
+            <div class="summary-row"><span>Tax (5%)</span><span id="tax">₹0</span></div>
+            <div class="summary-row total"><span>Total</span><span id="grandTotal">₹0</span></div>
+          </div>
+        </div>
+
+        <div class="checkout-box">
+          <h2><i class="fas fa-credit-card" style="font-size:1.4rem;margin-right:10px"></i>Payment Method</h2>
+          <div class="payment-methods" id="payMethods">
+            <div class="pay-opt selected" onclick="selectPay(this, 'cod')">
+              <i class="fas fa-money-bill-wave" style="color:#2ecc71"></i>
+              <span>Cash on Delivery</span>
+            </div>
+            <div class="pay-opt" onclick="selectPay(this, 'card')">
+              <i class="fas fa-credit-card" style="color:var(--red)"></i>
+              <span>Credit/Debit</span>
+            </div>
+            <div class="pay-opt" onclick="selectPay(this, 'easypaisa')">
+              <i class="fas fa-mobile-alt" style="color:#f39c12"></i>
+              <span>EasyPaisa</span>
+            </div>
+          </div>
+          <p id="payError" style="color:var(--red);font-size:0.85rem;margin-bottom:10px;display:none">Please select a payment method!</p>
+          <button class="btn-primary place-order-btn" onclick="placeOrder()">
+            🔥 Place Order
+          </button>
+          <p style="text-align:center;color:var(--text-muted);font-size:0.8rem;margin-top:12px">
+            <i class="fas fa-lock"></i> Secure & Safe Order
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedPay = "cod";
+
+    function selectPay(el, method) {
+      selectedPay = method;
+      document.querySelectorAll(".pay-opt").forEach(e => e.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function loadSummary() {
+      const cart = JSON.parse(localStorage.getItem("pfCart") || "[]");
+      const container = document.getElementById("summaryItems");
+      if (!cart.length) {
+        container.innerHTML = `<p style="color:var(--text-muted)">No items in cart. <a href="index.html" style="color:var(--red)">Browse menu →</a></p>`;
+        return;
+      }
+      container.innerHTML = cart.map(item => `
+        <div class="summary-item">
+          <div class="summary-item-emoji">${item.emoji}</div>
+          <div class="summary-item-info">
+            <h4>${item.name}</h4>
+            <p>Qty: ${item.qty} × ₹${item.price}</p>
+          </div>
+          <div class="summary-item-price">₹${item.price * item.qty}</div>
+        </div>
+      `).join("");
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const tax = Math.round(subtotal * 0.05);
+      document.getElementById("subtotal").textContent = `₹${subtotal}`;
+      document.getElementById("tax").textContent = `₹${tax}`;
+      document.getElementById("grandTotal").textContent = `₹${subtotal + tax}`;
+    }
+
+    function placeOrder() {
+      const fields = ["firstName", "phone", "address", "city"];
+      const labels = ["First Name", "Phone Number", "Address", "City"];
+      for (let i = 0; i < fields.length; i++) {
+        const val = document.getElementById(fields[i]).value.trim();
+        if (!val) { alert(`⚠️ Please enter your ${labels[i]}`); return; }
+      }
+      const cart = JSON.parse(localStorage.getItem("pfCart") || "[]");
+      if (!cart.length) { alert("⚠️ Your cart is empty!"); return; }
+
+      const orderId = "PF" + Date.now().toString().slice(-6);
+      document.getElementById("orderId").textContent = orderId;
+      document.getElementById("checkoutGrid").style.display = "none";
+      document.getElementById("successScreen").classList.add("show");
+      localStorage.removeItem("pfCart");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    loadSummary();
+  </script>
+</body>
+</html>
